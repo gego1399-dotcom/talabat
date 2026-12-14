@@ -1,12 +1,29 @@
-name: Web platform checks
+name: Sanad phase one checks
 on:
   push:
     branches: [web-platform]
   pull_request:
     branches: [main]
 jobs:
-  build:
+  build-and-database-check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sanad
+          POSTGRES_USER: sanad
+          POSTGRES_PASSWORD: sanad_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sanad -d sanad"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://sanad:sanad_test_password@localhost:5432/sanad
+      DATABASE_SSL: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,5 +31,10 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm install
-      - run: npm run lint
+      - name: Apply PostgreSQL schema
+        run: PGPASSWORD=sanad_test_password psql -h localhost -U sanad -d sanad -v ON_ERROR_STOP=1 -f database/schema.sql
+      - name: Seed roles and permissions
+        run: PGPASSWORD=sanad_test_password psql -h localhost -U sanad -d sanad -v ON_ERROR_STOP=1 -f database/seed.sql
+      - run: npm run typecheck
+      - run: npm run db:check
       - run: npm run build
