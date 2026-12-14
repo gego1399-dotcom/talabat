@@ -1,0 +1,27 @@
+"use client";
+
+import { useState } from "react";
+import { LayoutDashboard, ClipboardList, Store, Users, Bike, Tag, Settings, Search, Bell, TrendingUp, Clock3, CheckCircle2, ChefHat, Menu, X, ArrowUpLeft } from "lucide-react";
+
+const initialOrders = [
+ {id:"#TB-1048",customer:"محمود أحمد",restaurant:"برجر هاوس",total:"285 ج.م",status:"جديد",time:"منذ 3 دقائق"},
+ {id:"#TB-1047",customer:"سارة محمد",restaurant:"بيتزا كورنر",total:"340 ج.م",status:"قيد التحضير",time:"منذ 12 دقيقة"},
+ {id:"#TB-1046",customer:"عمر خالد",restaurant:"فرايد تشيكن",total:"195 ج.م",status:"مع المندوب",time:"منذ 25 دقيقة"},
+ {id:"#TB-1045",customer:"نور علي",restaurant:"جرين باول",total:"160 ج.م",status:"مكتمل",time:"منذ 38 دقيقة"}
+];
+const nav = [{label:"نظرة عامة",icon:LayoutDashboard},{label:"الطلبات",icon:ClipboardList},{label:"المطاعم",icon:Store},{label:"العملاء",icon:Users},{label:"المندوبون",icon:Bike},{label:"العروض والكوبونات",icon:Tag},{label:"الإعدادات",icon:Settings}];
+export default function AdminPage(){
+ const [orders,setOrders]=useState(initialOrders); const [active,setActive]=useState("نظرة عامة"); const [menu,setMenu]=useState(false);
+ const nextStatus=(s:string)=>s==="جديد"?"قيد التحضير":s==="قيد التحضير"?"مع المندوب":s==="مع المندوب"?"مكتمل":"مكتمل";
+ return <main className="admin-shell">
+  <aside className={menu?"sidebar open":"sidebar"}><div className="admin-brand"><span className="brand-mark">ط</span><b>طلبات</b><small>لوحة التحكم</small><button className="mobile-close" onClick={()=>setMenu(false)}><X/></button></div><div className="side-label">القائمة الرئيسية</div>{nav.map(n=><button key={n.label} onClick={()=>{setActive(n.label);setMenu(false)}} className={active===n.label?"side-link selected":"side-link"}><n.icon size={18}/>{n.label}{n.label==="الطلبات"&&<span className="side-count">4</span>}</button>)}<div className="sidebar-bottom"><div className="profile-avatar">م</div><div><b>مدير النظام</b><small>صلاحية المدير العام</small></div></div></aside>
+  <section className="admin-main"><header className="admin-topbar"><button className="mobile-menu" onClick={()=>setMenu(true)}><Menu/></button><div><span className="muted">لوحة التحكم / </span><b>{active}</b></div><div className="top-actions"><button className="icon-button"><Search/></button><button className="icon-button notification"><Bell/></button><span className="admin-date">الأربعاء، 14 ديسمبر 2026</span></div></header>
+   <div className="admin-content"><div className="admin-welcome"><div><span className="eyebrow">نظرة عامة على نشاطك</span><h1>صباح الخير، مدير النظام 👋</h1><p>إليك ملخص أداء المنصة اليوم.</p></div><a href="/" className="back-store"><ArrowUpLeft size={16}/> عرض المتجر</a></div>
+   <div className="stats-grid"><div className="stat-card"><span className="stat-icon orange"><ClipboardList/></span><small>إجمالي الطلبات اليوم</small><strong>128</strong><em><TrendingUp size={14}/> 12.5% عن أمس</em></div><div className="stat-card"><span className="stat-icon green"><TrendingUp/></span><small>مبيعات اليوم</small><strong>18,450 <i>ج.م</i></strong><em><TrendingUp size={14}/> 8.2% عن أمس</em></div><div className="stat-card"><span className="stat-icon purple"><Store/></span><small>المطاعم النشطة</small><strong>46</strong><em>من أصل 52 مطعم</em></div><div className="stat-card"><span className="stat-icon blue"><Users/></span><small>العملاء</small><strong>2,840</strong><em><TrendingUp size={14}/> 5.4% هذا الشهر</em></div></div>
+   <div className="admin-panels"><section className="panel orders-panel"><div className="panel-heading"><div><h2>أحدث الطلبات</h2><p>تابع الطلبات الواردة وحالتها</p></div><button className="text-action" onClick={()=>setActive("الطلبات")}>عرض الكل ←</button></div><div className="table-scroll"><table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>المطعم</th><th>الإجمالي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td><b>{o.id}</b><small>{o.time}</small></td><td>{o.customer}</td><td>{o.restaurant}</td><td>{o.total}</td><td><span className={"status "+(o.status==="مكتمل"?"done":o.status==="جديد"?"new":o.status==="مع المندوب"?"delivery":"preparing")}>{o.status}</span></td><td><button className="row-action" disabled={o.status==="مكتمل"} onClick={()=>setOrders(old=>old.map(x=>x.id===o.id?{...x,status:nextStatus(x.status)}:x))}>{o.status==="جديد"?"قبول":o.status==="قيد التحضير"?"جاهز":o.status==="مع المندوب"?"تسليم":"تم"}</button></td></tr>)}</tbody></table></div></section>
+   <section className="panel quick-panel"><div className="panel-heading"><div><h2>ملخص التشغيل</h2><p>حالة الطلبات الحالية</p></div></div><div className="quick-stat"><span className="quick-icon orange"><Clock3/></span><div><b>12</b><small>طلبات جديدة</small></div></div><div className="quick-stat"><span className="quick-icon purple"><ChefHat/></span><div><b>24</b><small>قيد التحضير</small></div></div><div className="quick-stat"><span className="quick-icon blue"><Bike/></span><div><b>18</b><small>مع المندوبين</small></div></div><div className="quick-stat"><span className="quick-icon green"><CheckCircle2/></span><div><b>74</b><small>طلبات مكتملة</small></div></div></section></div>
+   <div className="admin-note">هذه نسخة تأسيسية للوحة الإدارة ببيانات تجريبية. سيتم ربطها بقاعدة البيانات والصلاحيات الفعلية في المرحلة التالية.</div>
+   </div>
+  </section>
+ </main>
+}
