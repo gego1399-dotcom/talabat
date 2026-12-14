@@ -21,7 +21,14 @@ export async function hashPassword(password: string): Promise<string> {
 
 export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
   const [algorithm, n, r, p, salt, hash] = storedHash.split("$");
-  if (algorithm !== "scrypt" || !n || !r || !p || !salt || !hash) return false;
+  if (
+    algorithm !== "scrypt" ||
+    n !== String(SCRYPT_OPTIONS.N) ||
+    r !== String(SCRYPT_OPTIONS.r) ||
+    p !== String(SCRYPT_OPTIONS.p) ||
+    !salt || !/^[a-f0-9]{32}$/.test(salt) ||
+    !hash || !/^[a-f0-9]{128}$/.test(hash)
+  ) return false;
 
   const expected = Buffer.from(hash, "hex");
   if (expected.length !== KEY_LENGTH) return false;
