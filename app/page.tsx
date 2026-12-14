@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, ShoppingBag, MapPin, ChevronDown, Plus, Clock3, Star, X, Bike, ShieldCheck } from "lucide-react";
 
 type Restaurant = { id:number; name:string; cuisine:string; rating:string; time:string; fee:string; image:string; offer?:string; category:string };
@@ -19,6 +19,8 @@ const restaurants: Restaurant[] = [
   {id:6,name:"كافيه بلِند",cuisine:"قهوة • مشروبات",rating:"4.7",time:"15-25 دقيقة",fee:"10 ج.م",image:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900",category:"coffee"}
 ];
 
+type SignedInUser = { id: string; fullName: string; phone: string | null; roles: string[] };
+
 export default function Home() {
   const [category,setCategory] = useState("all");
   const [query,setQuery] = useState("");
@@ -29,13 +31,42 @@ export default function Home() {
   const count = Object.values(cart).reduce((a,b)=>a+b,0);
   const add = (id:number)=>setCart(c=>({...c,[id]:(c[id]||0)+1}));
   const total = Object.entries(cart).reduce((sum,[id,n])=>sum+(Number(id)*55+95)*n,0);
-  return <main>
+  const [signedInUser, setSignedInUser] = useState<SignedInUser | null>(null);
+const [checkingSession, setCheckingSession] = useState(true);
+const [sessionCheckFailed, setSessionCheckFailed] = useState(false);
+useEffect(() => {
+  let cancelled = false;
+  async function checkSession() {
+    try {
+      const response = await fetch("/api/auth/me", { cache: "no-store" });
+      if (!response.ok) throw new Error("Session check failed");
+      const data = await response.json();
+      if (!data || typeof data !== "object" || !("user" in data)) throw new Error("Invalid session response");
+      if (!cancelled) setSignedInUser(data.user ?? null);
+    } catch {
+      if (!cancelled) setSessionCheckFailed(true);
+    } finally {
+      if (!cancelled) setCheckingSession(false);
+    }
+  }
+  checkSession();
+  return () => { cancelled = true; };
+}, []);
+return <main>
     <div className="top-strip"><span>🍊 توصيل أسرع.. وأكل أحلى</span><span>خدمة العملاء يوميًا من 9 صباحًا حتى 12 مساءً</span></div>
     <header className="header wrap">
       <a className="brand" href="#"><span className="brand-mark">ط</span><span>Sanad</span></a>
       <button className="address" onClick={()=>setAddress(address==="حدد عنوان التوصيل"?"شارع الجمهورية، بني سويف":"حدد عنوان التوصيل")}><MapPin size={18}/><span><small>التوصيل إلى</small><b>{address}</b></span><ChevronDown size={16}/></button>
       <label className="search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="بتدور على إيه النهارده؟"/></label>
-      <a className="admin-link" href="/auth">دخول / حساب جديد</a>
+      {checkingSession ? (
+  <span className="admin-link">جاري التحقق...</span>
+) : sessionCheckFailed ? (
+  <span className="admin-link">تعذر التحقق من الحساب</span>
+) : signedInUser ? (
+  <a className="admin-link" href="/auth">{signedInUser.fullName}{signedInUser.roles[0] ? "  " + signedInUser.roles[0] : ""}</a>
+) : (
+  <a className="admin-link" href="/auth">دخول / حساب جديد</a>
+)}
       <a className="admin-link" href="/admin">لوحة الإدارة</a>
       <button className="cart-button" onClick={()=>setCartOpen(true)}><ShoppingBag size={19}/> السلة <b>{count}</b></button>
     </header>

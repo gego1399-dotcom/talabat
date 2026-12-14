@@ -8,7 +8,7 @@ const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 export type CurrentUser = {
   id: string;
   fullName: string;
-  phone: string;
+  phone: string | null;
   roles: string[];
 };
 
@@ -60,7 +60,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   return {
     id: user.id as string,
     fullName: user.full_name as string,
-    phone: user.phone as string,
+    phone: user.phone as string | null,
     roles: user.roles as string[],
   };
 }

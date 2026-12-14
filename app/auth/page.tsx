@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Mode = "login" | "register";
-type SignedInUser = { id: string; fullName: string; phone: string; roles: string[] };
+type SignedInUser = { id: string; fullName: string; phone: string | null; roles: string[] };
 
 export default function AuthPage() {
   const router = useRouter();
@@ -19,6 +19,9 @@ export default function AuthPage() {
   const [checkingSession, setCheckingSession] = useState(true);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("google_error") === "1") {
+      setError("تعذر تسجيل الدخول باستخدام Google. لو عندك حساب بنفس البريد، سجّل دخول بالطريقة الأصلية أولًا.");
+    }
     fetch("/api/auth/me")
       .then(response => response.ok ? response.json() : Promise.reject())
       .then(data => setCurrentUser(data.user ?? null))
@@ -92,7 +95,7 @@ export default function AuthPage() {
         ) : currentUser ? (
           <div style={{ marginTop: 25 }}>
             <h1 style={{ fontSize: 22, color: "#252525" }}>أهلاً {currentUser.fullName} 👋</h1>
-            <p style={{ color: "#777", fontSize: 13 }}>رقم الموبايل: {currentUser.phone}</p>
+            <p style={{ color: "#777", fontSize: 13 }}>رقم الموبايل: {currentUser.phone || "لم تضف رقم موبايل بعد"}</p>
             <p style={{ color: "#777", fontSize: 12 }}>نوع الحساب: {currentUser.roles.join("، ")}</p>
             <button disabled={busy} onClick={logout} style={{ width: "100%", marginTop: 15, padding: 14, border: 0, borderRadius: 10, background: "#f47721", color: "#fff", fontWeight: 900 }}>
               {busy ? "جاري التنفيذ..." : "تسجيل الخروج"}
@@ -127,6 +130,15 @@ export default function AuthPage() {
                 {busy ? "جاري التنفيذ..." : mode === "login" ? "دخول" : "إنشاء الحساب"}
               </button>
             </form>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "20px 0", color: "#aaa", fontSize: 12 }}>
+              <span style={{ flex: 1, height: 1, background: "#eee" }} />
+              أو
+              <span style={{ flex: 1, height: 1, background: "#eee" }} />
+            </div>
+            <a href="/api/auth/google" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", padding: 13, border: "1px solid #e9e3dd", borderRadius: 10, background: "#fff", color: "#333", fontWeight: 800, textDecoration: "none", boxSizing: "border-box" }}>
+              <span style={{ fontSize: 18, fontWeight: 900, color: "#4285F4" }}>G</span>
+              المتابعة باستخدام Google
+            </a>
             <p style={{ color: "#999", fontSize: 11, lineHeight: 1.8, margin: "17px 0 0" }}>
               بالتسجيل، سيتم إنشاء حساب عميل. التحقق برمز SMS واستعادة كلمة المرور سيتم تفعيلهما في مرحلة لاحقة.
             </p>

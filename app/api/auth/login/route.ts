@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       [phone],
     );
     const user = result.rows[0];
-    if (!user || !(await verifyPassword(password, user.password_hash as string))) {
+    if (!user || typeof user.password_hash !== "string" || !(await verifyPassword(password, user.password_hash))) {
       return NextResponse.json({ error: "رقم الموبايل أو كلمة المرور غير صحيحة." }, { status: 401 });
     }
 
