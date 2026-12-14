@@ -29,7 +29,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - run: npm install
       - name: Apply PostgreSQL schema
         run: PGPASSWORD=sanad_test_password psql -h localhost -U sanad -d sanad -v ON_ERROR_STOP=1 -f database/schema.sql
