@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, ShoppingBag, MapPin, ChevronDown, Plus, Clock3, Star, Menu, X, Bike, ShieldCheck, Headphones } from "lucide-react";
+import { Search, ShoppingBag, MapPin, ChevronDown, Plus, Clock3, Star, X, Bike, ShieldCheck } from "lucide-react";
 
 type Restaurant = { id:number; name:string; cuisine:string; rating:string; time:string; fee:string; image:string; offer?:string; category:string };
 const categories = [
@@ -15,7 +15,7 @@ const restaurants: Restaurant[] = [
   {id:2,name:"بيتزا كورنر",cuisine:"بيتزا • إيطالي",rating:"4.7",time:"30-40 دقيقة",fee:"12 ج.م",image:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900",offer:"عرض كومبو",category:"pizza"},
   {id:3,name:"فرايد تشيكن",cuisine:"دجاج • وجبات",rating:"4.6",time:"20-30 دقيقة",fee:"10 ج.م",image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=900",category:"chicken"},
   {id:4,name:"جرين باول",cuisine:"سلطات • صحي",rating:"4.9",time:"20-30 دقيقة",fee:"18 ج.م",image:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900",category:"healthy"},
-  {id:5,name:"سويت تايم",cuisine:"حلويات • مخبوزات",rating:"4.5",time:"25-35 دقيقة",fee:"12 ج.م",image:"https://images.unsplash.com/photo-1551024506-0ҵә3c1c8a7?w=900",category:"dessert"},
+  {id:5,name:"سويت تايم",cuisine:"حلويات • مخبوزات",rating:"4.5",time:"25-35 دقيقة",fee:"12 ج.م",image:"https://images.unsplash.com/photo-1551024506-0bc4f8c8b8f0?w=900",category:"dessert"},
   {id:6,name:"كافيه بلِند",cuisine:"قهوة • مشروبات",rating:"4.7",time:"15-25 دقيقة",fee:"10 ج.م",image:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900",category:"coffee"}
 ];
 
