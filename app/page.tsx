@@ -35,6 +35,7 @@ export default function Home() {
       <a className="brand" href="#"><span className="brand-mark">ط</span><span>Sanad</span></a>
       <button className="address" onClick={()=>setAddress(address==="حدد عنوان التوصيل"?"شارع الجمهورية، بني سويف":"حدد عنوان التوصيل")}><MapPin size={18}/><span><small>التوصيل إلى</small><b>{address}</b></span><ChevronDown size={16}/></button>
       <label className="search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="بتدور على إيه النهارده؟"/></label>
+      <a className="admin-link" href="/auth">دخول / حساب جديد</a>
       <a className="admin-link" href="/admin">لوحة الإدارة</a>
       <button className="cart-button" onClick={()=>setCartOpen(true)}><ShoppingBag size={19}/> السلة <b>{count}</b></button>
     </header>
