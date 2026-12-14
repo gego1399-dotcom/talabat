@@ -14,12 +14,16 @@ function normalizeEgyptianPhone(value: unknown): string | null {
 }
 
 export async function POST(request: NextRequest) {
-  let body: Record<string, unknown>;
+  let payload: unknown;
   try {
-    body = await request.json();
+    payload = await request.json();
   } catch {
     return NextResponse.json({ error: "بيانات الطلب غير صحيحة." }, { status: 400 });
   }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return NextResponse.json({ error: "بيانات الطلب غير صحيحة." }, { status: 400 });
+  }
+  const body = payload as Record<string, unknown>;
 
   const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
   const phone = normalizeEgyptianPhone(body.phone);
